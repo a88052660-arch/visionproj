@@ -1,0 +1,32 @@
+[
+  {
+    "id": "normal-01",
+    "reference_label": 0,
+    "image": "/api/samples/normal-01/image"
+  },
+  {
+    "id": "normal-02",
+    "reference_label": 0,
+    "image": "/api/samples/normal-02/image"
+  },
+  {
+    "id": "normal-03",
+    "reference_label": 0,
+    "image": "/api/samples/normal-03/image"
+  },
+  {
+    "id": "defect-01",
+    "reference_label": 1,
+    "image": "/api/samples/defect-01/image"
+  },
+  {
+    "id": "defect-02",
+    "reference_label": 1,
+    "image": "/api/samples/defect-02/image"
+  },
+  {
+    "id": "defect-03",
+    "reference_label": 1,
+    "image": "/api/samples/defect-03/image"
+  }
+]
