@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "input": "JPEG/JPG only",
+  "color_conversion": "EXIF transpose, then grayscale",
+  "resize": {
+    "target_height_width": [
+      64,
+      256
+    ],
+    "method": "bilinear with anti-aliasing",
+    "aspect_ratio": "preserved and centered on a black canvas",
+    "range": [
+      0.0,
+      1.0
+    ]
+  },
+  "hog": {
+    "orientations": 9,
+    "pixels_per_cell": [
+      8,
+      8
+    ],
+    "cells_per_block": [
+      2,
+      2
+    ],
+    "block_norm": "L2-Hys"
+  },
+  "brightness": {
+    "statistics": [
+      "mean",
+      "std",
+      "min",
+      "p10",
+      "median",
+      "p90",
+      "max"
+    ],
+    "histogram_bins": 16,
+    "histogram_range": [
+      0.0,
+      1.0
+    ],
+    "computed_on": "resized image content before padding"
+  },
+  "feature_length": 7835,
+  "feature_code_sha256": "4ba6cd36f1e412a863aa9033b5108d469b238d395ecba9a5360684c636d074f5"
+}

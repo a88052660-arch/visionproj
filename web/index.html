@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f7">
+    <meta
+      name="description"
+      content="KolektorSDD 데이터로 학습한 교육용 금속 표면 분류 모델 체험"
+    >
+    <title>표면 검사 연습실</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="표면 검사 연습실 홈">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>표면 검사 연습실</span>
+      </a>
+      <span class="header-tag">교육용 모델</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <p class="eyebrow">METAL SURFACE · PRACTICE</p>
+        <h1>사진으로 검사 흐름을 연습해 보세요.</h1>
+        <p class="intro-copy">
+          KolektorSDD 데이터로 직접 학습한 HOG·밝기 특징 기반 CPU 모델을 실행합니다.
+          임의 제품의 품질을 보증하거나 실제 제조 검사를 대체하지 않습니다.
+        </p>
+      </section>
+
+      <aside class="notice notice-warning" role="note">
+        <span class="notice-icon" aria-hidden="true">!</span>
+        <p>
+          <strong>교육용 결과입니다.</strong>
+          사람의 검토 없이 실제 제조 품질 판정에 사용하지 마세요.
+          점수는 보정된 품질 보증 수치가 아닙니다.
+        </p>
+      </aside>
+
+      <section class="panel inspection-panel" aria-labelledby="inspection-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 · INSPECT</p>
+            <h2 id="inspection-title">사진 검사</h2>
+          </div>
+          <span id="model-status" class="status-chip" role="status">모델 확인 중</span>
+        </div>
+
+        <div class="inspection-grid">
+          <div class="input-column">
+            <div class="control-block">
+              <h3>시험 샘플</h3>
+              <p class="helper">정답별로 미리 정한 순서입니다. 예측 성공 여부로 고르지 않았습니다.</p>
+              <div class="inline-controls">
+                <label class="sr-only" for="sample-select">시험 샘플 선택</label>
+                <select id="sample-select" disabled>
+                  <option value="">샘플 불러오는 중…</option>
+                </select>
+                <button id="inspect-sample" class="button button-secondary" type="button" disabled>
+                  샘플 검사
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <h3>내 사진</h3>
+              <p class="helper">JPG/JPEG, 최대 4MB. 사진은 모델 추론에만 사용합니다.</p>
+              <label class="button button-primary upload-button" for="photo-file">
+                JPG 사진 선택
+              </label>
+              <input id="photo-file" class="sr-only" type="file" accept=".jpg,.jpeg,image/jpeg">
+            </div>
+
+            <div class="control-block camera-block">
+              <div>
+                <h3>카메라 촬영</h3>
+                <p class="helper">HTTPS 또는 localhost에서 사용할 수 있습니다.</p>
+              </div>
+              <button id="open-camera" class="button button-secondary" type="button">
+                카메라 열기
+              </button>
+              <div id="camera-panel" class="camera-panel" hidden>
+                <video id="camera-video" autoplay playsinline muted></video>
+                <canvas id="camera-canvas" hidden></canvas>
+                <div class="inline-controls">
+                  <button id="capture-photo" class="button button-primary" type="button">
+                    촬영 후 검사
+                  </button>
+                  <button id="close-camera" class="button button-quiet" type="button">
+                    카메라 닫기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-column">
+            <div class="image-frame">
+              <img id="original-image" alt="검사할 원본 금속 표면 사진" hidden>
+              <div id="empty-image" class="empty-image">
+                <span class="image-placeholder" aria-hidden="true">▧</span>
+                <span>사진을 선택하면 원본이 여기에 표시됩니다.</span>
+              </div>
+            </div>
+            <div id="inference-status" class="inline-status" role="status" aria-live="polite">
+              검사할 사진이나 샘플을 선택해 주세요.
+            </div>
+            <div id="result-card" class="result-card" hidden>
+              <div class="result-title-row">
+                <div>
+                  <p class="eyebrow">MODEL OUTPUT</p>
+                  <h3 id="decision-label">—</h3>
+                </div>
+                <span id="reference-label" class="reference-chip" hidden></span>
+              </div>
+              <div class="score-row">
+                <span>불량 점수 (0–100)</span>
+                <strong id="score-value">—</strong>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <span id="score-meter"></span>
+                <i id="threshold-marker"></i>
+              </div>
+              <div class="meter-caption">
+                <span>0점</span>
+                <span id="threshold-caption">판정 기준 —</span>
+                <span>100점</span>
+              </div>
+              <p class="score-footnote">모델 점수는 정확도나 보정된 실제 불량 확률이 아닙니다. 실제 결함·품질을 보증하지 않습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel report-panel" aria-labelledby="report-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 · REPORT DRAFT</p>
+            <h2 id="report-title">보고서 초안</h2>
+          </div>
+        </div>
+        <p class="helper report-intro">
+          제품명과 메모는 선택 입력입니다. 검사 사진은 Gemini로 보내지 않습니다.
+        </p>
+
+        <div class="report-grid">
+          <div class="report-inputs">
+            <label for="product-name">제품명 <span class="optional">선택</span></label>
+            <input id="product-name" type="text" maxlength="200" autocomplete="off" placeholder="예: 연습용 부품 A">
+
+            <label for="inspection-memo">검사 메모 <span class="optional">선택</span></label>
+            <textarea id="inspection-memo" rows="3" maxlength="2000" placeholder="민감하거나 기밀인 정보는 입력하지 마세요."></textarea>
+
+            <div class="key-field">
+              <label for="gemini-key">Gemini API 키 <span class="optional">선택</span></label>
+              <div class="inline-controls">
+                <input
+                  id="gemini-key"
+                  type="password"
+                  maxlength="512"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="AI 초안 사용 시 직접 입력"
+                >
+                <button id="clear-key" class="button button-quiet" type="button">키 지우기</button>
+              </div>
+              <p class="helper">키는 브라우저 저장소나 서버 파일에 저장하지 않습니다. 지우기를 누르면 입력값을 비웁니다.</p>
+            </div>
+
+            <label class="consent-row" for="free-tier-consent">
+              <input id="free-tier-consent" type="checkbox">
+              <span>
+                무료 티어 요청 내용이 Google 제품 개선에 사용될 수 있음을 확인했습니다.
+                민감·기밀 정보는 입력하지 않겠습니다.
+              </span>
+            </label>
+
+            <div class="inline-controls report-actions">
+              <button id="create-draft" class="button button-primary" type="button" disabled>
+                초안 만들기
+              </button>
+              <button id="download-docx" class="button button-secondary" type="button" disabled>
+                검토한 Word 다운로드
+              </button>
+            </div>
+            <p id="report-status" class="inline-status" role="status" aria-live="polite">
+              먼저 사진을 검사해 주세요.
+            </p>
+          </div>
+
+          <div class="draft-column">
+            <div class="draft-heading">
+              <label for="report-draft">초안 (직접 수정 가능)</label>
+              <span id="draft-type" class="draft-type">초안 없음</span>
+            </div>
+            <textarea
+              id="report-draft"
+              rows="16"
+              maxlength="20000"
+              placeholder="초안을 만든 뒤 내용을 확인하고 수정하세요."
+              disabled
+            ></textarea>
+            <p class="helper">Word로 내려받기 전에 판정과 문장을 직접 확인·수정해 주세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>KolektorSDD 데이터 기반 연습용 모델</span>
+        <span>사람의 검토 없이 실제 품질 판정에 사용하지 마세요.</span>
+      </footer>
+    </main>
+  </body>
+</html>
